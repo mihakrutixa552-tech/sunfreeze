@@ -1,0 +1,25 @@
+name: Build SunFreeze
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: if [ -f sunfreeze.zip ]; then unzip -o sunfreeze.zip; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - run: gradle build --no-daemon
+      - name: Collect mod and world
+        run: mkdir out && cp build/libs/*.jar SunFreeze_Map.zip out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sunfreeze-mod-and-world
+          path: out/
